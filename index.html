@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>3학년 사회 - 옛날 물건 AR 탐구실</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <style>
+        /* UI 및 안내문 스타일링 */
+        body { margin: 0; overflow: hidden; font-family: 'Malgun Gothic', sans-serif; }
+        #ui-container {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; background: rgba(255, 255, 255, 0.9);
+            padding: 15px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            text-align: center; z-index: 1000; display: none;
+        }
+        h2 { margin: 0 0 8px 0; color: #333; font-size: 18px; }
+        p { margin: 0 0 12px 0; color: #666; font-size: 14px; line-height: 1.4; }
+        .btn {
+            background: #4CAF50; color: white; border: none; padding: 8px 16px;
+            font-size: 14px; border-radius: 20px; cursor: pointer; font-weight: bold;
+        }
+        .btn:active { background: #45a049; }
+        #guide-box {
+            position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.7); color: white; padding: 8px 15px;
+            border-radius: 20px; font-size: 14px; z-index: 1000; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="guide-box">카메라로 'HIRO 마커'를 비춰보세요!</div>
+
+    <div id="ui-container">
+        <h2 id="item-title">물건 이름</h2>
+        <p id="item-desc">물건 설명이 들어갑니다.</p>
+        <button class="btn" id="action-btn" onclick="triggerInteraction()">체험하기</button>
+    </div>
+
+    <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+        
+        <a-marker preset="hiro" id="thing-marker">
+            
+            <a-entity id="props-group">
+                <a-box id="stone" position="0 0 0" scale="1.5 0.2 0.8" color="#bdc3c7"></a-box>
+                <a-cylinder id="stick1" position="-0.4 0.25 0" rotation="0 0 90" radius="0.04" height="0.5" color="#d35400"></a-cylinder>
+                <a-cylinder id="stick2" position="0.4 0.25 0" rotation="0 0 90" radius="0.04" height="0.5" color="#d35400"></a-cylinder>
+                
+                <a-cone id="iron" position="0 0.5 -1" radius-bottom="0.1" height="0.3" color="#7f8c8d" visible="false"></a-cone>
+                
+                <a-box id="bellows" position="1 0.3 -0.5" scale="0.5 0.5 0.5" color="#e67e22" visible="false"></a-box>
+            </a-entity>
+
+            <a-text value="Ch.3 Social Studies" position="-0.8 0.6 0.5" rotation="-90 0 0" color="#333" width="3"></a-text>
+
+        </a-marker>
+
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // 현재 단계를 관리하는 변수 (0: 다듬잇돌, 1: 인두, 2: 풀무)
+        let currentStage = 0;
+        
+        const marker = document.getElementById('thing-marker');
+        const uiContainer = document.getElementById('ui-container');
+        const itemTitle = document.getElementById('item-title');
+        const itemDesc = document.getElementById('item-desc');
+        const actionBtn = document.getElementById('action-btn');
+
+        // 3D 에셋들 가져오기
+        const stone = document.getElementById('stone');
+        const stick1 = document.getElementById('stick1');
+        const stick2 = document.getElementById('stick2');
+        const iron = document.getElementById('iron');
+        const bellows = document.getElementById('bellows');
+
+        // 마커가 감지되었을 때 UI 나타나기
+        marker.addEventListener('markerFound', () => {
+            uiContainer.style.display = 'block';
+            updateStageUI();
+        });
+
+        // 마커가 사라졌을 때 UI 숨기기
+        marker.addEventListener('markerLost', () => {
+            uiContainer.style.display = 'none';
+        });
+
+        // 단계별 UI 및 3D 모델 교체 함수
+        function updateStageUI() {
+            if (currentStage === 0) {
+                itemTitle.innerText = "① 다듬잇돌과 방망이";
+                itemDesc.innerText = "옛날에는 다리미가 없어서 옷감의 구김을 펴기 위해 방망이로 옷감을 두드렸어요. [체험하기]를 눌러 소리를 들어보세요!";
+                actionBtn.innerText = "다듬이질 소리 듣기";
+                
+                stone.setAttribute('visible', 'true');
+                stick1.setAttribute('visible', 'true');
+                stick2.setAttribute('visible', 'true');
+                iron.setAttribute('visible', 'false');
+                bellows.setAttribute('visible', 'false');
+            } 
+            else if (currentStage === 1) {
+                itemTitle.innerText = "② 인두와 인두판";
+                itemDesc.innerText = "인두는 불이 담긴 화로에 달구어 저고리의 깃이나 버선코 같은 좁은 구석의 주름을 정교하게 펴는 미니 다리미예요.";
+                actionBtn.innerText = "인두로 다림질하기";
+                
+                stone.setAttribute('visible', 'false');
+                stick1.setAttribute('visible', 'false');
+                stick2.setAttribute('visible', 'false');
+                iron.setAttribute('visible', 'true');
+                bellows.setAttribute('visible', 'false');
+            } 
+            else if (currentStage === 2) {
+                itemTitle.innerText = "③ 풀무";
+                itemDesc.innerText = "풀무는 손잡이를 밀고 당겨서 아궁이나 화덕에 바람을 불어넣는 도구예요. 불씨를 세게 살릴 때 썼답니다.";
+                actionBtn.innerText = "풀무질로 불 피우기 (종료)";
+                
+                stone.setAttribute('visible', 'false');
+                stick1.setAttribute('visible', 'false');
+                stick2.setAttribute('visible', 'false');
+                iron.setAttribute('visible', 'false');
+                bellows.setAttribute('visible', 'true');
+            }
+        }
+
+        // 버튼 클릭 시 인터랙션 액션 및 단계 전환
+        function triggerInteraction() {
+            if (currentStage === 0) {
+                // 다듬이질 애니메이션 효과 (방망이 들썩이기)
+                stick1.setAttribute('animation', 'property: position; to: -0.4 0.5 0; dur: 150; dir: alternate; loop: 4;');
+                setTimeout(() => {
+                    stick2.setAttribute('animation', 'property: position; to: 0.4 0.5 0; dur: 150; dir: alternate; loop: 4;');
+                }, 150);
+                
+                alert("🔊 또닥또닥, 똑딱똑딱! (다듬이질 소리가 울려 퍼집니다)");
+                currentStage = 1;
+                updateStageUI();
+            } 
+            else if (currentStage === 1) {
+                // 인두 애니메이션 효과
+                iron.setAttribute('animation', 'property: rotation; to: 0 360 0; dur: 1000;');
+                alert("🔥 치익- 뜨거운 인두로 옷감의 좁은 주름을 다립니다!");
+                currentStage = 2;
+                updateStageUI();
+            } 
+            else if (currentStage === 2) {
+                // 풀무 애니메이션 효과
+                bellows.setAttribute('animation', 'property: scale; to: 0.7 0.5 0.5; dur: 200; dir: alternate; loop: 4;');
+                alert("💨 화르륵! 풀무질을 하니 아궁이 불길이 세졌습니다. 탐구 완료!");
+                currentStage = 0; // 다시 처음으로 순환
+                updateStageUI();
+            }
+        }
+    </script>
+</body>
+</html>
